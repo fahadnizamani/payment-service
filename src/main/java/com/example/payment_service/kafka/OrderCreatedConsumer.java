@@ -24,7 +24,7 @@ public class OrderCreatedConsumer {
             )
     )
     @KafkaListener(
-            topics = "order-created",
+            topics = "saga-order-created",
             groupId = "payment-service"
     )
     public void consume(OrderCreatedEvent event) {
