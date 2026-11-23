@@ -53,4 +53,48 @@ public class OrderServiceClient {
                     "Order Service unavailable");
         }
     }
+
+    public void beginPaymentStart(Long orderId, String authorizationHeader, String xUserEmail) {
+        try {
+            restClient.post()
+                    .uri("/api/checkout-sessions/orders/{orderId}/payment-start", orderId)
+                    .header("Authorization", authorizationHeader)
+                    .header("X-User-Email", xUserEmail)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, (request, response) -> {
+                        throw new ResponseStatusException(
+                                response.getStatusCode().value() == 409
+                                        ? org.springframework.http.HttpStatus.CONFLICT
+                                        : org.springframework.http.HttpStatus.BAD_REQUEST,
+                                "Checkout session is not eligible for payment"
+                        );
+                    })
+                    .onStatus(HttpStatusCode::is5xxServerError, (request, response) -> {
+                        throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                                "Order Service unavailable");
+                    })
+                    .toBodilessEntity();
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "Order Service unavailable");
+        }
+    }
+
+    public void finishPaymentStart(Long orderId, String authorizationHeader, String xUserEmail) {
+        try {
+            restClient.post()
+                    .uri("/api/checkout-sessions/orders/{orderId}/payment-stop", orderId)
+                    .header("Authorization", authorizationHeader)
+                    .header("X-User-Email", xUserEmail)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is5xxServerError, (request, response) -> {
+                        throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                                "Order Service unavailable");
+                    })
+                    .toBodilessEntity();
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "Order Service unavailable");
+        }
+    }
 }

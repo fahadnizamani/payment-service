@@ -1,4 +1,3 @@
-
 package com.example.payment_service.repository;
 
 import com.example.payment_service.entity.Payment;
@@ -26,6 +25,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     Optional<Payment> findByIdempotencyKey(String idempotencyKey);
 
     List<Payment> findByOrderIdOrderByCreatedAtDesc(Long orderId);
+
+    @Query("SELECT p FROM Payment p WHERE p.orderId = :orderId ORDER BY p.createdAt DESC, p.id DESC")
+    List<Payment> findByOrderIdLatest(@Param("orderId") Long orderId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Payment p WHERE p.orderId = :orderId ORDER BY p.createdAt DESC, p.id DESC")
+    List<Payment> findByOrderIdForUpdate(@Param("orderId") Long orderId);
 
     Optional<Payment> findByTransactionId(String transactionId);
 }

@@ -11,6 +11,7 @@ public class PaymentAttemptResponse {
     private String currency;
     private String provider;
     private String status;
+    private String providerStatus;
     private LocalDateTime createdAt;
 
     public PaymentAttemptResponse() {
@@ -80,6 +81,14 @@ public class PaymentAttemptResponse {
         this.status = status;
     }
 
+    public String getProviderStatus() {
+        return providerStatus;
+    }
+
+    public void setProviderStatus(String providerStatus) {
+        this.providerStatus = providerStatus;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -88,4 +97,3 @@ public class PaymentAttemptResponse {
         this.createdAt = createdAt;
     }
 }
-

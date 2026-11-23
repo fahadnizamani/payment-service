@@ -1,15 +1,21 @@
-
 package com.example.payment_service.service;
 
 import com.example.payment_service.entity.Payment;
+import com.example.payment_service.entity.PaymentOutboxEvent;
 import com.example.payment_service.entity.PaymentStatus;
+import com.example.payment_service.kafka.PaymentProcessedEvent;
+import com.example.payment_service.repository.PaymentOutboxEventRepository;
 import com.example.payment_service.repository.PaymentRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class PaymentProcessingStateService {
@@ -18,9 +24,15 @@ public class PaymentProcessingStateService {
             LoggerFactory.getLogger(PaymentProcessingStateService.class);
 
     private final PaymentRepository paymentRepository;
+    private final PaymentOutboxEventRepository paymentOutboxEventRepository;
+    private final ObjectMapper objectMapper;
 
-    public PaymentProcessingStateService(PaymentRepository paymentRepository) {
+    public PaymentProcessingStateService(PaymentRepository paymentRepository,
+                                         PaymentOutboxEventRepository paymentOutboxEventRepository,
+                                         ObjectMapper objectMapper) {
         this.paymentRepository = paymentRepository;
+        this.paymentOutboxEventRepository = paymentOutboxEventRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -88,7 +100,8 @@ public class PaymentProcessingStateService {
     public Payment markSuccess(
             Long paymentId,
             String transactionId,
-            String providerStatus) {
+            String providerStatus,
+            java.util.UUID checkoutSessionId) {
 
         log.info(
                 "Persisting payment SUCCESS. paymentId={}, transactionId={}, providerStatus={}",
@@ -124,7 +137,41 @@ public class PaymentProcessingStateService {
                 savedPayment.getProviderStatus()
         );
 
+        publishPaymentProcessedEvent(savedPayment, providerStatus, checkoutSessionId);
+
         return savedPayment;
+    }
+
+    private void publishPaymentProcessedEvent(Payment payment, String providerStatus,
+                                              java.util.UUID checkoutSessionId) {
+        try {
+            PaymentProcessedEvent event = new PaymentProcessedEvent();
+            event.setEventId(UUID.randomUUID().toString());
+            event.setEventType("PAYMENT_PROCESSED");
+            event.setEventVersion(2);
+            event.setOccurredAt(Instant.now().toString());
+            event.setPaymentId(payment.getId());
+            event.setOrderId(payment.getOrderId());
+            event.setUserId(payment.getUserId());
+            event.setTotalAmount(payment.getAmount());
+            event.setCurrency(payment.getCurrency());
+            event.setPaymentStatus("SUCCESS");
+            event.setTransactionId(payment.getTransactionId());
+            event.setProviderStatus(providerStatus);
+            event.setCheckoutSessionId(checkoutSessionId);
+
+            PaymentOutboxEvent outbox = new PaymentOutboxEvent();
+            outbox.setEventId(event.getEventId());
+            outbox.setEventType(event.getEventType());
+            outbox.setTopic("payment-processed");
+            outbox.setPayload(objectMapper.writeValueAsString(event));
+            paymentOutboxEventRepository.saveAndFlush(outbox);
+        } catch (Exception ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Failed to create payment success outbox event",
+                    ex);
+        }
     }
 
     @Transactional

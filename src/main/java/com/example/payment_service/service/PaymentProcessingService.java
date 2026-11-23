@@ -1,4 +1,3 @@
-
 package com.example.payment_service.service;
 
 import com.braintreegateway.BraintreeGateway;
@@ -237,8 +236,8 @@ public class PaymentProcessingService {
                         paymentProcessingStateService.markSuccess(
                                 claimedPayment.getId(),
                                 transaction.getId(),
-                                providerStatus
-                        );
+                                providerStatus,
+                                order.getCheckoutSessionId());
 
                 log.info(
                         "Successful payment persisted. paymentId={}, transactionId={}, status={}",

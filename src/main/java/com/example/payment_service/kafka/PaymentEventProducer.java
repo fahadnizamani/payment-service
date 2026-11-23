@@ -1,6 +1,8 @@
 package com.example.payment_service.kafka;
 
+import java.util.concurrent.CompletableFuture;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -12,20 +14,11 @@ public class PaymentEventProducer {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    public void sendPaymentProcessedEvent(
+    public CompletableFuture<SendResult<String, Object>> sendPaymentProcessedEvent(
             PaymentProcessedEvent event) {
-
-        kafkaTemplate.send(
+        return kafkaTemplate.send(
                 "payment-processed",
                 event.getOrderId().toString(),
-                event
-        );
-
-        System.out.println();
-        System.out.println("======================================");
-        System.out.println("PAYMENT_PROCESSED published");
-        System.out.println("OrderId : " + event.getOrderId());
-        System.out.println("======================================");
-        System.out.println();
+                event);
     }
 }

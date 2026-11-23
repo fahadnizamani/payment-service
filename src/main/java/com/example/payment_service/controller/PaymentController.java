@@ -82,4 +82,21 @@ public class PaymentController {
 
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/orders/{orderId}/latest")
+    public ResponseEntity<PaymentAttemptResponse> getLatestPaymentAttempt(
+            @PathVariable Long orderId,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader,
+            @RequestHeader(value = "X-User-Email", required = false) String xUserEmail) {
+
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authorization header is required");
+        }
+        if (xUserEmail == null || xUserEmail.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "X-User-Email header is required");
+        }
+
+        return ResponseEntity.ok(paymentAttemptService.getLatestPaymentAttempt(
+                orderId, authorizationHeader, xUserEmail));
+    }
 }

@@ -8,6 +8,9 @@ public class OrderServiceResponse {
     private Long userId;
     private BigDecimal totalAmount;
     private String status;
+    private java.util.UUID checkoutSessionId;
+    private String checkoutSessionStatus;
+    private Boolean checkoutSessionEligible;
 
     public OrderServiceResponse() {
     }
@@ -43,5 +46,28 @@ public class OrderServiceResponse {
     public void setStatus(String status) {
         this.status = status;
     }
-}
 
+    public java.util.UUID getCheckoutSessionId() {
+        return checkoutSessionId;
+    }
+
+    public void setCheckoutSessionId(java.util.UUID checkoutSessionId) {
+        this.checkoutSessionId = checkoutSessionId;
+    }
+
+    public String getCheckoutSessionStatus() {
+        return checkoutSessionStatus;
+    }
+
+    public void setCheckoutSessionStatus(String checkoutSessionStatus) {
+        this.checkoutSessionStatus = checkoutSessionStatus;
+    }
+
+    public Boolean getCheckoutSessionEligible() {
+        return checkoutSessionEligible;
+    }
+
+    public void setCheckoutSessionEligible(Boolean checkoutSessionEligible) {
+        this.checkoutSessionEligible = checkoutSessionEligible;
+    }
+}
