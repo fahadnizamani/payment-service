@@ -18,7 +18,7 @@ import java.util.Optional;
 @Service
 public class PaymentAttemptService {
 
-    private static final String PENDING_PAYMENT = "PENDING_PAYMENT";
+    private static final String PENDING = "PENDING";
 
     private final PaymentRepository paymentRepository;
     private final OrderServiceClient orderServiceClient;
@@ -76,7 +76,7 @@ public class PaymentAttemptService {
                     "Idempotency key already used for another order or user");
         }
 
-        if (!PENDING_PAYMENT.equals(order.getStatus())
+        if (!PENDING.equals(order.getStatus())
                 || !Boolean.TRUE.equals(order.getCheckoutSessionEligible())) {
 
             throw new ResponseStatusException(
